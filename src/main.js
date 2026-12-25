@@ -62,13 +62,13 @@ renderer.setPixelRatio(
 );
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#05070b');
-scene.fog = new THREE.FogExp2('#05070b', 0.0065);
+scene.background = new THREE.Color('#04060a');
+scene.fog = new THREE.FogExp2('#04060a', 0.006);
 
-// Subtle metallic studio environment reflections (makes copper/titanium/steel gleam realistically)
+// Rich metallic studio reflections — makes Sobel normal-mapped copper, titanium & steel gleam sharply
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.44;
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+scene.environmentIntensity = 0.56;
 
 const initAspect = window.innerWidth / Math.max(window.innerHeight, 1);
 const initTarget = getResponsiveDefaultTarget(initAspect);
@@ -91,7 +91,7 @@ controls.autoRotate = true;
 controls.autoRotateSpeed = 0.38;
 controls.update();
 
-// HDR HalfFloat render target so ONLY emissive plasma/field lines (>1.05) trigger selective bloom!
+// HDR HalfFloat render target so ONLY emissive plasma aurora/field lines trigger silky selective bloom
 const renderTarget = new THREE.WebGLRenderTarget(
   window.innerWidth,
   window.innerHeight,
@@ -108,35 +108,35 @@ const bloomPass = new UnrealBloomPass(
     useHalfResBloom ? Math.max(256, Math.floor(window.innerWidth * 0.5)) : window.innerWidth,
     useHalfResBloom ? Math.max(256, Math.floor(window.innerHeight * 0.5)) : window.innerHeight
   ),
-  0.28, // crisp selective halo — zero whiteout!
-  0.36, // tight radius
-  1.05  // strictly HDR emissive accents only
+  0.36, // silky atmospheric glow for aurora plasma
+  0.46, // crisp controlled spread
+  1.12  // keeps machined silver/steel speculars flare-free!
 );
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
 // =========================================================================
-// LIGHTING RIG (Scientific Dark-Lab Studio + Interior Plasma Bounce)
+// LIGHTING RIG (Dramatic Museum Lab Contrast + Plasma Bounce)
 // =========================================================================
-const hemi = new THREE.HemisphereLight('#a6ccff', '#162036', 0.58);
+const hemi = new THREE.HemisphereLight('#94bfff', '#090e18', 0.30);
 scene.add(hemi);
 
-const keyLight = new THREE.DirectionalLight('#dcebff', 1.65);
+const keyLight = new THREE.DirectionalLight('#e6f2ff', 2.05);
 keyLight.position.set(22, 26, 20);
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight('#7dd3fc', 0.9);
-rimLight.position.set(-24, 14, -18);
+const rimLight = new THREE.DirectionalLight('#38bdf8', 1.45);
+rimLight.position.set(-24, 16, -20);
 scene.add(rimLight);
 
-const warmCopperFill = new THREE.DirectionalLight('#e2c9b8', 0.35);
-warmCopperFill.position.set(-14, 6, 22);
+const warmCopperFill = new THREE.DirectionalLight('#f4b886', 0.38);
+warmCopperFill.position.set(-14, 5, 22);
 scene.add(warmCopperFill);
 
-// Dual interior Balmer-alpha / X-ray bounce lights from the glowing plasma torus
-const plasmaLightA = new THREE.PointLight('#bae6fd', 9.0, 20.0, 1.45);
+// Interior plasma bounce lights kissing the normal-mapped blanket tiles & dark tungsten divertor
+const plasmaLightA = new THREE.PointLight('#38bdf8', 10.5, 22.0, 1.45);
 plasmaLightA.position.set(4.5, 0.5, 4.5);
-const plasmaLightB = new THREE.PointLight('#d946ef', 8.0, 20.0, 1.45);
+const plasmaLightB = new THREE.PointLight('#d946ef', 10.0, 22.0, 1.45);
 plasmaLightB.position.set(-4.5, 0.2, -4.5);
 scene.add(plasmaLightA, plasmaLightB);
 
