@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305070b'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='6' fill='none' stroke='%23d946ef' stroke-width='2.6'/%3E%3Cellipse cx='16' cy='16' rx='6' ry='3' fill='%23e0f2fe'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%2305070b'/%3E%3C/svg%3E" />
+    <title>ITER-Grade 3D Tokamak Fusion Reactor — Concept by Harsh, Built by Abhishek</title>
+    <meta
+      name="description"
+      content="Interactive 3D WebGL / Three.js scientific model of an ITER-grade D-T Tokamak Nuclear Fusion Reactor with accurate Princeton D-coils, helical magnetic fields, single-null X-point plasma, cutaway & exploded view. Idea by Harsh, built by Abhishek."
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <canvas id="reactor-canvas" aria-label="Interactive 3D Tokamak Nuclear Fusion Reactor"></canvas>
+
+    <!-- Subtle hover tooltip following cursor -->
+    <div id="hover-tooltip" class="hover-tooltip" hidden>
+      <span id="hover-tooltip-index" class="tooltip-index"></span>
+      <span id="hover-tooltip-name"></span>
+    </div>
+
+    <!-- Top-Left Title & Credit Lockup -->
+    <header class="hud-brand" aria-label="Project title and credits">
+      <div class="brand-eyebrow">ITER-CLASS TOKAMAK · D–T FUSION</div>
+      <h1 class="brand-title">Tokamak Fusion Reactor</h1>
+      <div class="brand-credits" aria-label="Credits">
+        <span>Idea by <strong>Harsh</strong></span>
+        <span class="credit-sep" aria-hidden="true">·</span>
+        <span>Built by <strong>Abhishek</strong></span>
+      </div>
+    </header>
+
+    <!-- Top-Right Live Telemetry HUD -->
+    <aside class="hud-telemetry" aria-label="Live Reactor Telemetry">
+      <div class="telemetry-item">
+        <span class="telemetry-label"><span class="lbl-full">Core Plasma Temp</span><span class="lbl-short">Plasma</span></span>
+        <span class="telemetry-value value-plasma" id="tel-temp">150.0 <small>MK</small></span>
+        <span class="telemetry-sub">150,000,000 °C</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="telemetry-label"><span class="lbl-full">Superconductor Cryo</span><span class="lbl-short">Cryo</span></span>
+        <span class="telemetry-value value-cryo" id="tel-cryo">4.50 <small>K</small></span>
+        <span class="telemetry-sub">−268.65 °C · LHe</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="telemetry-label"><span class="lbl-full">Toroidal Field B<sub>T</sub></span><span class="lbl-short">Field B<sub>T</sub></span></span>
+        <span class="telemetry-value value-field" id="tel-bt">5.30 <small>T</small></span>
+        <span class="telemetry-sub">Axis · 11.8 T Peak</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="telemetry-label"><span class="lbl-full">Fusion Gain Target</span><span class="lbl-short">Gain</span></span>
+        <span class="telemetry-value value-gain" id="tel-q">Q = 10</span>
+        <span class="telemetry-sub" id="tel-power">500 MW / 50 MW</span>
+      </div>
+    </aside>
+
+    <!-- Mobile toggle buttons -->
+    <button id="toggle-layers-btn" class="hud-fab fab-layers" type="button" aria-expanded="false" aria-controls="layers-panel">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+        <path d="m2 12 10 5 10-5" />
+        <path d="m2 17 10 5 10-5" />
+      </svg>
+      <span>Layers</span>
+    </button>
+
+    <!-- Left Collapsible Layer Isolation Rail -->
+    <nav id="layers-panel" class="hud-layers" aria-label="Reactor components and layer isolation">
+      <div class="panel-header">
+        <span class="panel-title">Architecture (1–9)</span>
+        <button id="show-all-btn" class="link-btn" type="button">Show All</button>
+      </div>
+      <ul id="layers-list" class="layers-list"></ul>
+      <div class="layers-footer">
+        <span>Click component to inspect</span>
+        <button id="open-about-btn" class="link-btn" type="button">Physics &amp; Credits</button>
+      </div>
+    </nav>
+
+    <!-- Right Technical Inspector Card (opens on click) -->
+    <section id="inspector-card" class="hud-inspector" aria-label="Component technical details" hidden>
+      <div class="inspector-top">
+        <span id="insp-badge" class="insp-badge">01 / 09</span>
+        <button id="insp-close" class="icon-btn" type="button" aria-label="Close inspector">✕</button>
+      </div>
+      <h2 id="insp-name" class="insp-name"></h2>
+      <p id="insp-subtitle" class="insp-subtitle"></p>
+
+      <div class="insp-meta-grid">
+        <div class="insp-meta-box">
+          <span class="insp-meta-label">Operating Temp</span>
+          <span id="insp-temp" class="insp-meta-value"></span>
+        </div>
+        <div class="insp-meta-box">
+          <span class="insp-meta-label">Material</span>
+          <span id="insp-material" class="insp-meta-value"></span>
+        </div>
+      </div>
+
+      <div class="insp-equation-box">
+        <span class="insp-meta-label">Governing Physics</span>
+        <code id="insp-equation" class="insp-equation"></code>
+      </div>
+
+      <p id="insp-description" class="insp-description"></p>
+
+      <div class="insp-actions">
+        <button id="insp-isolate-btn" class="btn-secondary" type="button">Isolate Layer</button>
+        <button id="insp-focus-btn" class="btn-primary" type="button">Refocus Camera</button>
+      </div>
+    </section>
+
+    <!-- Backdrop overlay for mobile drawers -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+    <!-- Bottom-Center Interactive Control Dock (desktop row / mobile compact bar + slide-up sheet) -->
+    <div id="hud-dock" class="hud-dock" role="region" aria-label="Reactor visualization controls">
+      <div id="dock-sliders-sheet" class="dock-sheet">
+        <label class="dock-slider" for="slider-cutaway">
+          <span class="dock-slider-top">
+            <span>Cutaway</span>
+            <strong id="val-cutaway">115°</strong>
+          </span>
+          <input id="slider-cutaway" type="range" min="0" max="220" step="1" value="115" />
+        </label>
+
+        <label class="dock-slider" for="slider-explode">
+          <span class="dock-slider-top">
+            <span>Explode</span>
+            <strong id="val-explode">0%</strong>
+          </span>
+          <input id="slider-explode" type="range" min="0" max="100" step="1" value="0" />
+        </label>
+
+        <button id="btn-cryostat" class="toggle-chip chip-neutral is-active" type="button" title="Cycle Cryostat: Frosted Glass / Wireframe / Hidden">
+          Cryostat: Glass
+        </button>
+      </div>
+
+      <div class="dock-bar">
+        <div class="dock-group dock-fields" aria-label="Magnetic field vector toggles">
+          <span class="dock-label">Fields</span>
+          <button id="btn-bt" class="toggle-chip chip-bt is-active" type="button" aria-pressed="true" title="Toroidal Magnetic Field (B_T)">
+            <span class="chip-dot"></span>B<sub>T</sub>
+          </button>
+          <button id="btn-bp" class="toggle-chip chip-bp" type="button" aria-pressed="false" title="Poloidal Magnetic Field (B_P)">
+            <span class="chip-dot"></span>B<sub>P</sub>
+          </button>
+          <button id="btn-bnet" class="toggle-chip chip-bnet is-active" type="button" aria-pressed="true" title="Net Helical Field Lines (B_net = B_T + B_P)">
+            <span class="chip-dot"></span>B<sub>net</sub>
+          </button>
+        </div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <div class="dock-group dock-actions">
+          <button id="btn-dock-expand" class="toggle-chip chip-neutral mobile-only-btn" type="button" aria-expanded="false" aria-controls="dock-sliders-sheet" title="Show cutaway, explode & cryostat sliders">
+            Sliders
+          </button>
+          <button id="btn-rotate" class="icon-btn" type="button" aria-pressed="true" title="Toggle gentle auto-orbit" aria-label="Toggle auto-orbit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+          </button>
+          <button id="btn-reset" class="icon-btn" type="button" title="Reset camera and view (R)" aria-label="Reset camera and view">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Bottom-Right Reaction Equation Legend -->
+    <div class="hud-reaction" aria-hidden="true">
+      <span class="eq-pill">²H + ³H → ⁴He (3.5 MeV) + ¹n (14.1 MeV)</span>
+      <span class="eq-hint">Drag to orbit · Pinch/scroll to zoom · Tap to inspect</span>
+    </div>
+
+    <!-- Physics & Credits Modal -->
+    <div id="about-modal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <div class="inspector-top">
+          <span class="insp-badge">SCIENTIFIC CONSTRAINTS &amp; CREDITS</span>
+          <button id="about-close" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+        </div>
+        <h2 id="about-title" class="insp-name">ITER-Grade Tokamak Physics Model</h2>
+        <div class="modal-credits">
+          <div><span class="modal-credit-role">Concept &amp; Idea</span><strong>Harsh</strong></div>
+          <div><span class="modal-credit-role">3D Engineering &amp; Build</span><strong>Abhishek</strong></div>
+        </div>
+        <ul class="physics-list">
+          <li><strong>Princeton D-Shaped TF Coils:</strong> Because toroidal field falls off as <em>B ∝ 1/R</em>, magnetic pressure <em>P<sub>B</sub> = B² / 2μ₀</em> pushes unevenly inward. The constant-tension D-shape prevents <em>J × B</em> Lorentz buckling.</li>
+          <li><strong>Helical Magnetic Cage:</strong> Pure toroidal fields suffer vertical ∇B and curvature drift, producing outward <em>E × B</em> loss. Combining <em>B<sub>T</sub> + B<sub>P</sub></em> creates twisted helical lines that cancel particle drifts.</li>
+          <li><strong>Plasma-Wall Vacuum Gap:</strong> The 150 MK core never touches the tungsten/beryllium blanket; only two open separatrix legs drop from the lower X-point to strike the tungsten W-shaped divertor targets.</li>
+          <li><strong>Authentic Balmer-Alpha Palette:</strong> Ultra-hot X-ray cyan-white core (<code>#E0F2FE</code>) transitioning to glowing Hydrogen Balmer-alpha magenta-violet edge (<code>#D946EF</code>).</li>
+          <li><strong>Breeding &amp; Heating:</strong> ⁶Li + ¹n → ⁴He + ³H breeds Tritium inside the blanket, while tangential Neutral Beam Injection overcomes Spitzer resistivity saturation (<em>R ∝ T<sup>−3/2</sup></em>) to reach ignition temperatures.</li>
+        </ul>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
