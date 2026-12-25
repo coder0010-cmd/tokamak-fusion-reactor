@@ -184,6 +184,90 @@ input {
   opacity: 0.82;
 }
 
+/* ---------- Subtle Physics Consequence Badges ---------- */
+.field-warnings {
+  position: fixed;
+  top: 94px;
+  right: 22px;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.field-warnings[hidden],
+.field-badge[hidden] {
+  display: none;
+}
+
+.field-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  animation: fadeBadgeIn 0.18s ease;
+}
+
+@keyframes fadeBadgeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.field-badge strong {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.badge-critical {
+  background: rgba(69, 10, 10, 0.78);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+.badge-critical .badge-dot {
+  background: #ef4444;
+}
+
+.badge-warning {
+  background: rgba(69, 26, 3, 0.78);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+.badge-warning .badge-dot {
+  background: #f59e0b;
+}
+
+body.has-field-warning .hud-inspector {
+  top: 132px;
+}
+
+body.has-two-field-warnings .hud-inspector {
+  top: 160px;
+}
+
 /* ---------- Left Layer Isolation Rail ---------- */
 .hud-layers {
   position: fixed;
@@ -860,6 +944,15 @@ input[type="range"]::-webkit-slider-thumb:hover {
     top: 132px;
     width: 280px;
   }
+  .field-warnings {
+    top: 128px;
+  }
+  body.has-field-warning .hud-inspector {
+    top: 162px;
+  }
+  body.has-two-field-warnings .hud-inspector {
+    top: 192px;
+  }
 }
 
 @media (max-width: 780px) {
@@ -929,6 +1022,23 @@ input[type="range"]::-webkit-slider-thumb:hover {
   }
   .telemetry-sub {
     display: none;
+  }
+
+  .field-warnings {
+    top: calc(132px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+    right: calc(12px + env(safe-area-inset-right));
+    align-items: center;
+  }
+  .field-badge {
+    font-size: 9.2px;
+    padding: 3.5px 9px;
+    max-width: 100%;
+    text-align: center;
+  }
+  body.has-field-warning .hud-inspector,
+  body.has-two-field-warnings .hud-inspector {
+    top: auto;
   }
 
   /* Slide-in layers drawer with comfortable thumb targets */

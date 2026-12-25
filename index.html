@@ -59,6 +59,18 @@
       </div>
     </aside>
 
+    <!-- Subtle physics instability status badges (shown only when B_T or B_P is toggled off with plasma visible) -->
+    <div id="field-warnings" class="field-warnings" role="status" aria-live="polite" hidden>
+      <div id="warn-bt" class="field-badge badge-critical" hidden>
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span><strong>UNCONFINED</strong> — Insufficient toroidal field</span>
+      </div>
+      <div id="warn-bp" class="field-badge badge-warning" hidden>
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span><strong>DRIFT INSTABILITY</strong> — E×B outward drift (needs helical twist)</span>
+      </div>
+    </div>
+
     <!-- Mobile toggle buttons -->
     <button id="toggle-layers-btn" class="hud-fab fab-layers" type="button" aria-expanded="false" aria-controls="layers-panel">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">

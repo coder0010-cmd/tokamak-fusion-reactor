@@ -155,6 +155,7 @@ const state = {
   currentExplode: 0,
   cryostatMode: 'glass', // 'glass' | 'wireframe' | 'hidden'
   fields: { bt: true, bp: false, bnet: true },
+  bpExplicitlyOff: false,
   selectedId: null,
   isolatedId: null,
   layerVisible: Object.fromEntries(REACTOR_COMPONENTS.map((c) => [c.id, true])),
@@ -243,6 +244,7 @@ function applyLayerVisibility() {
       reactor.layers[c.id].visible = state.layerVisible[c.id];
     }
   });
+  updateFieldWarnings();
 }
 
 // Technical Inspector Card
@@ -319,19 +321,44 @@ document.getElementById('show-all-btn').addEventListener('click', () => {
   syncIsolateBtn();
 });
 
+// Physics Consequence Status Badges (B_T / B_P loss while plasma is visible)
+const fieldWarningsEl = document.getElementById('field-warnings');
+const warnBtEl = document.getElementById('warn-bt');
+const warnBpEl = document.getElementById('warn-bp');
+
+function updateFieldWarnings() {
+  const plasmaVisible = Boolean(state.layerVisible.plasma);
+  const showBt = plasmaVisible && !state.fields.bt;
+  const showBp =
+    plasmaVisible &&
+    ((state.bpExplicitlyOff && !state.fields.bp) || (!state.fields.bp && !state.fields.bnet));
+
+  warnBtEl.hidden = !showBt;
+  warnBpEl.hidden = !showBp;
+  const count = (showBt ? 1 : 0) + (showBp ? 1 : 0);
+  fieldWarningsEl.hidden = count === 0;
+  document.body.classList.toggle('has-field-warning', count === 1);
+  document.body.classList.toggle('has-two-field-warnings', count === 2);
+}
+
 // Bottom Control Dock Bindings
 function bindFieldToggle(btnId, key) {
   const btn = document.getElementById(btnId);
   btn.addEventListener('click', () => {
     state.fields[key] = !state.fields[key];
+    if (key === 'bp') {
+      state.bpExplicitlyOff = !state.fields.bp;
+    }
     btn.classList.toggle('is-active', state.fields[key]);
     btn.setAttribute('aria-pressed', String(state.fields[key]));
     reactor.setFieldVisibility(key, state.fields[key]);
+    updateFieldWarnings();
   });
 }
 bindFieldToggle('btn-bt', 'bt');
 bindFieldToggle('btn-bp', 'bp');
 bindFieldToggle('btn-bnet', 'bnet');
+updateFieldWarnings();
 
 const cutawaySlider = document.getElementById('slider-cutaway');
 const cutawayVal = document.getElementById('val-cutaway');
