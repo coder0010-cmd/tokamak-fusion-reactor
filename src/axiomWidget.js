@@ -1,8 +1,7 @@
 /**
  * Zero-dependency Context-Aware AXIOM Copilot (SCAR TERMINAL)
  * Runs natively inside Vanilla JS / Three.js labs (Tokamak Fusion Reactor).
- * Zero API keys in client code — routes via hardened Cloudflare Worker proxy
- * with hard 10s timeout + rich instant local guide fallback.
+ * Connects to the SCAR Terminal service with instant local guide fallback.
  */
 
 const DEFAULT_PROXY_URL = 'https://axiom-proxy.abhishekjdp2007.workers.dev';
