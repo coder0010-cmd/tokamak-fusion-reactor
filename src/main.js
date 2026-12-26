@@ -9,6 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { COMPONENT_BY_ID, REACTOR_COMPONENTS } from './data/components.js';
 import { buildTokamakReactor } from './components/reactorBuilder.js';
 import { shouldAcceptIntersection } from './geometry/cutaway.js';
+import { mountAxiomWidget } from './axiomWidget.js';
 
 const DEFAULT_CAM_POS = new THREE.Vector3(28.5, 12.2, 31.0);
 const DEFAULT_CAM_TARGET = new THREE.Vector3(0.4, 0.0, -0.4);
@@ -718,3 +719,57 @@ window.__TOKAMAK__ = {
   },
   resetView,
 };
+
+mountAxiomWidget({
+  projectName: 'Tokamak Fusion Reactor (ITER-Grade)',
+  accentHex: '#38bdf8',
+  bottomOffsetPx: 82,
+  welcomeMessage:
+    'Welcome! Main **AXIOM** hoon — **ITER-Grade 3D Tokamak Fusion Reactor** (**Idea by Harsh · Built by Abhishek**) ka fusion physics guide.\n\nMujhse **Plasma Core**, **18 Princeton D-coils**, **Helical field lines (`B_T`, `B_P`, `B_net`)**, **Divertor**, **NBI Port #15**, ya **D–T fusion reaction** ke baare me pooch sakte ho!',
+  suggestedPrompts: [
+    'Why do we need helical magnetic twist (B_T + B_P)?',
+    'What happens at the 54 tungsten Divertor cassettes?',
+    'Explain D–T fusion & Tritium Breeding Blanket',
+    'Who conceived and built this Tokamak?',
+  ],
+  contextDossier: JSON.stringify({
+    project: 'ITER-Grade 3D Tokamak Nuclear Fusion Reactor',
+    credits: 'Concept & Idea by Harsh; Engineering & Build by Abhishek (coder0010-cmd).',
+    telemetryRefs: 'Core Plasma ~150 MK (150M C), Superconductor Cryo 4.5 K (-268.65 C LHe), Toroidal Field B_T 5.3 T on axis (11.8 T peak), Target Fusion Gain Q=10 (500 MW / 50 MW).',
+    subsystems9: [
+      '1. Central Solenoid (CS): 6 stacked machined dark copper superconducting modules inducing plasma current via Faraday law E = -dPhi/dt.',
+      '2. Plasma Core & Helical Field Lines: 360-deg single-null D-shaped plasma (#E0F2FE X-ray core -> #D946EF Balmer-alpha edge), lower X-point, separatrix exhaust legs, helical ion swarm, escaping 14.1 MeV neutron bursts, toggleable B_T, B_P, and B_net curves.',
+      '3. First Wall & Tritium Breeding Blanket: Modular matte tungsten/beryllium armor tiles; reaction 6Li + 1n -> 4He + 3H breeds tritium fuel.',
+      '4. Divertor: 54 dark matte tungsten W-shaped cassettes beneath the X-point handling intense exhaust heat at two strike points.',
+      '5. Double-Walled Vacuum Vessel: Satin stainless-steel torus with Equatorial/Upper diagnostic ports & live-rotating cutaway end-caps.',
+      '6. Toroidal Field (TF) Coils: 18 constant-tension Princeton D-shaped gunmetal titanium coils with cryogenic busbars.',
+      '7. Poloidal Field (PF) Coils: 6 staggered external superconducting rings shaping plasma position & vertical stability.',
+      '8. Neutral Beam Injector (NBI): Tangential accelerator duct into Equatorial Port #15 (310 deg) firing neutral Deuterium into plasma core.',
+      '9. Cryostat: Toggleable frosted-glass outer vacuum chamber with cyan structural ribs & domed top lid.',
+    ],
+    physicsWarnings: 'Turning off B_T triggers UNCONFINED plasma warning; turning off B_P triggers DRIFT INSTABILITY (ExB outward drift needs helical twist!).',
+    controls: 'Cutaway slider, Explode slider, B_T / B_P / B_net toggles, Cryostat mode toggle, click any layer to inspect, mobile Layers FAB & orbit/pinch touch.',
+  }),
+  faqs: [
+    {
+      keywords: ['helical', 'twist', 'bt', 'bp', 'bnet', 'drift', 'confinement', 'magnetic'],
+      answer:
+        'A purely toroidal field (`B_T`) lets charged ions drift outward (`E × B` / `∇B` drift)! Adding a poloidal field (`B_P`, driven by the **Central Solenoid** & plasma current) twists field lines into a **helix (`B_net`)**, canceling outward drift and keeping **150 MK plasma** trapped inside the vessel. Try toggling `B_P` off to see the instability warning live!',
+    },
+    {
+      keywords: ['divertor', 'x-point', 'tungsten', 'exhaust', 'cassette', '54'],
+      answer:
+        'The **Divertor** sits at the bottom beneath the plasma **X-point** with **54 dark matte tungsten W-shaped cassettes**. It acts like the reactor’s exhaust pipe — channeling helium ash and extreme thermal load onto two reinforced **strike points** where tungsten resists melting.',
+    },
+    {
+      keywords: ['fusion', 'tritium', 'blanket', 'reaction', 'd-t', 'neutron', 'lithium'],
+      answer:
+        'ITER-class **D–T fusion**: Deuterium + Tritium → **Helium-4 (`3.5 MeV`)** + fast **Neutron (`14.1 MeV`)**.\n• Inside the **Breeding Blanket**, escaping neutrons strike Lithium-6: **`⁶Li + ¹n → ⁴He + ³H`**, breeding fresh Tritium fuel!\n• Target gain: **`Q = 10`** (`500 MW` fusion out / `50 MW` heating in).',
+    },
+    {
+      keywords: ['who', 'harsh', 'abhishek', 'idea', 'built', 'creator'],
+      answer:
+        'This **ITER-Grade 3D Tokamak Fusion Reactor** is **Concept & Idea by Harsh** and **Engineering & Build by Abhishek Jha** (`coder0010-cmd`).',
+    },
+  ],
+});
